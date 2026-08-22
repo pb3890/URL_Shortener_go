@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-link"></i>
+                <span>URL Shortener</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="pages/analytics.html"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                <li><a href="pages/urls.html"><i class="fas fa-list"></i> My URLs</a></li>
+                <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+            <div class="nav-user">
+                <span id="userName">User</span>
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="shortener-section">
+                <h1>Shorten your URL</h1>
+                <p class="subtitle">
+                    Paste any long link below and turn it into a clean, trackable short URL.
+                </p>
+
+                <div class="shortener-form">
+                    <div class="form-group">
+                        <input
+                            type="url"
+                            id="longUrl"
+                            placeholder="Paste your long URL here..."
+                            required
+                        >
+                        <input
+                            type="text"
+                            id="customAlias"
+                            placeholder="Custom alias (optional)"
+                        >
+                        <input
+                            type="text"
+                            id="urlTitle"
+                            placeholder="Title (optional)"
+                        >
+                        <label class="expiry-label">
+                            Expires at
+                            <input
+                                type="date"
+                                id="urlExpiry"
+                            >
+                        </label>
+                        <button id="shortenBtn" class="btn-primary">
+                            <i class="fas fa-magic"></i>
+                            Shorten URL
+                        </button>
+                    </div>
+                </div>
+
+                <div id="resultBox" class="result-box" style="display: none;">
+                    <div class="result-content">
+                        <div class="result-info">
+                            <p class="result-label">Your shortened URL</p>
+                            <a href="#" id="shortUrlDisplay" class="short-url" target="_blank"></a>
+                        </div>
+                        <div class="result-actions">
+                            <button class="btn-secondary" id="copyBtn">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-links" style="margin-top: 40px; text-align: center;">
+                     <p style="color: var(--text-secondary); margin-bottom: 10px;">
+                         Analytics and My URLs are available for admin accounts only.
+                     </p>
+                     <a href="pages/urls.html" class="btn-link" style="font-size: 1rem;">
+                         Go to My URLs
+                          <i class="fas fa-arrow-right"></i>
+                     </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 URL Shortener. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

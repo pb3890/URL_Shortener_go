@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"database/sql"
 	"url-shortener/config"
 	"url-shortener/models"
 )
@@ -115,26 +116,48 @@ func DeleteURL(id int64, active bool) error {
 }
 
 func TrackHits(code, userAgent, ip string) error {
-
 	var shortURLID int64
 	err := config.DB.QueryRow(
 		"SELECT id FROM short_urls WHERE short_code = ?",
 		code,
 	).Scan(&shortURLID)
-
 	if err != nil {
 		return err
 	}
-	_, err = config.DB.Exec(
+
+	res, err := config.DB.Exec(
 		"INSERT INTO url_clicks (short_url_id, user_agent, ip_address) VALUES (?, ?, ?)",
 		shortURLID, userAgent, ip,
 	)
 	if err != nil {
 		return err
 	}
+
+	lastID, err := res.LastInsertId()
+	if err != nil {
+		return err
+	}
+
 	_, err = config.DB.Exec(
-		"UPDATE url_clicks SET total_clicks = total_clicks + 1 WHERE short_url_id = ?",
+		"UPDATE short_urls SET total_clicks = total_clicks + 1 WHERE id = ?",
 		shortURLID,
+	)
+	if err != nil {
+		return err
+	}
+
+	var newTotal int64
+	err = config.DB.QueryRow(
+		"SELECT total_clicks FROM short_urls WHERE id = ?",
+		shortURLID,
+	).Scan(&newTotal)
+	if err != nil {
+		return err
+	}
+
+	_, err = config.DB.Exec(
+		"UPDATE url_clicks SET total_clicks = ? WHERE id = ?",
+		newTotal, lastID,
 	)
 	return err
 }
@@ -171,5 +194,38 @@ func UpdateURL(id int64, req models.UpdateURLRequest) error {
 	args = append(args, id)
 
 	_, err := config.DB.Exec(query, args...)
+	return err
+}
+
+func GetByEmail(email string) (*models.User, error) {
+	query := `SELECT id, email, password_hash, role 
+              FROM users 
+              WHERE email = ? 
+              LIMIT 1`
+
+	row := config.DB.QueryRow(query, email)
+
+	var user models.User
+	err := row.Scan(
+		&user.ID,
+		&user.Email,
+		&user.PasswordHash,
+		&user.Role,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, err
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
+func CreateUser(user *models.User) error {
+	query := `INSERT INTO users (email, password_hash, role)
+              VALUES (?, ?, ?)`
+
+	_, err := config.DB.Exec(query, user.Email, user.PasswordHash, user.Role)
 	return err
 }

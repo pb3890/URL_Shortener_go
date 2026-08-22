@@ -9,6 +9,8 @@ import (
 )
 
 var DB *sql.DB
+var JWTSecret = []byte("your_secret_key")
+var RefreshSecret = []byte("your_refresh_secret_key")
 
 const (
 	DBUser     = "root"

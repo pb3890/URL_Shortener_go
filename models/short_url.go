@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+)
 
 type ShortURL struct {
 	ID          int64      `json:"id"`
@@ -13,10 +17,10 @@ type ShortURL struct {
 }
 
 type CreateURLRequest struct {
-	URL        string `json:"url"`
+	URL        string `json:"url" binding:"required,url"`
 	CustomCode string `json:"customCode"`
-	ExpiresAt  string `json:"expiresAt"`
-	Title      string `json:"title"`
+	ExpiresAt  string `json:"expiresAt"  binding:"omitempty"`
+	Title      string `json:"title" binding:"omitempty,max=255"`
 }
 
 type CreateURLResponse struct {
@@ -29,4 +33,29 @@ type UpdateURLRequest struct {
 	URL       string `json:"url"`
 	Title     string `json:"title"`
 	ExpiresAt string `json:"expiresAt"`
+}
+
+type JWTdata struct {
+	UserID int64  `json:"user_id"`
+	Role   string `json:"role"`
+	jwt.RegisteredClaims
+}
+
+type LoginRequest struct {
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required,min=8"`
+}
+type User struct {
+	ID           int64  `db:"id"`
+	Email        string `db:"email"`
+	PasswordHash string `db:"password_hash"`
+	Role         string `db:"role"`
+}
+type APIError struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+}
+type RateInfo struct {
+	Count     int
+	LastReset time.Time
 }
